@@ -1,0 +1,8 @@
+# 实际文件由后台写入 /var/lib/course-shop/mail.properties。
+enabled=false
+host=smtp.example.com
+port=587
+mode=starttls
+username=YOUR_MAILBOX
+from=YOUR_MAILBOX
+password=PRIVATE_SMTP_AUTHORIZATION_CODE

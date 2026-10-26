@@ -1,0 +1,5 @@
+# 复制到 /etc/course-shop/database.properties，再填入实际账户。
+# 不要把包含密码的真实文件提交到 Git。
+url=jdbc:mysql://127.0.0.1:3306/course_shop?sslMode=DISABLED&allowPublicKeyRetrieval=true&characterEncoding=UTF-8&connectionTimeZone=Asia/Shanghai&connectTimeout=5000&socketTimeout=10000
+user=shop_app
+password=REPLACE_WITH_PRIVATE_PASSWORD

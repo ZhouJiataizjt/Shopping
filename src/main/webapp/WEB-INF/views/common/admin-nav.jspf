@@ -1,0 +1,15 @@
+<%@ page pageEncoding="UTF-8" %>
+<div class="admin-banner">
+    <div>
+        <span class="eyebrow">STORE MANAGEMENT</span>
+        <h1>店铺管理</h1>
+    </div>
+    <a class="button secondary small" href="${ctx}/products">查看商城 ↗</a>
+</div>
+<nav class="admin-nav" aria-label="后台导航">
+    <a class="${path == '/admin' || path == '/admin/' ? 'active' : ''}" href="${ctx}/admin">概览与报表</a>
+    <a class="${path == '/admin/products' || path == '/admin/product-form' ? 'active' : ''}" href="${ctx}/admin/products">商品管理</a>
+    <a class="${path == '/admin/orders' ? 'active' : ''}" href="${ctx}/admin/orders">订单管理</a>
+    <a class="${path == '/admin/customers' || path == '/admin/customer-form' ? 'active' : ''}" href="${ctx}/admin/customers">顾客管理</a>
+    <a class="${path == '/admin/mail' ? 'active' : ''}" href="${ctx}/admin/mail">邮件设置</a>
+</nav>
