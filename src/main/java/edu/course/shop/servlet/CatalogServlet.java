@@ -21,9 +21,7 @@ public class CatalogServlet extends HttpServlet {
             if ("/product".equals(req.getServletPath())) {
                 Product product = dao.findById(Input.id(req, "id"));
                 if (product == null || !product.isActive()) {
-                    resp.setStatus(404);
-                    req.setAttribute("error", "商品不存在或已下架");
-                    Web.view(req, resp, "error");
+                    Web.error(req, resp, 404, "error", "商品不存在或已下架");
                     return;
                 }
                 req.setAttribute("product", product);

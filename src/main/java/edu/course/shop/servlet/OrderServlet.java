@@ -30,9 +30,7 @@ public class OrderServlet extends HttpServlet {
                 Order order = new OrderDao().findById(Input.id(req, "id"));
                 User user = Web.user(req);
                 if (order == null || (order.getUserId() != user.getId() && !"ADMIN".equals(user.getRole()))) {
-                    resp.setStatus(404);
-                    req.setAttribute("error", "订单不存在");
-                    Web.view(req, resp, "error");
+                    Web.error(req, resp, 404, "error", "订单不存在");
                     return;
                 }
                 req.setAttribute("order", order);
@@ -61,36 +59,35 @@ public class OrderServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         try {
+            long orderId;
             if ("/checkout".equals(req.getServletPath())) {
                 String token = Input.required(req, "checkoutToken", 64);
                 if (!token.equals(req.getSession().getAttribute("checkoutToken"))) {
                     throw new IllegalArgumentException("结算页面已过期，请重新打开购物车");
                 }
-                long id = new OrderService().checkout(Web.user(req).getId(), token,
+                orderId = new OrderService().checkout(Web.user(req).getId(), token,
                         Input.required(req, "recipient", 50), Input.required(req, "phone", 30),
                         Input.required(req, "address", 200), Input.email(req));
                 // 令牌保留到下一次购物车变更，双击相同提交可返回原订单。
                 Web.flash(req, "订单已创建，请完成模拟支付");
-                Web.redirect(req, resp, "/order?id=" + id);
             } else if ("/order".equals(req.getServletPath())) {
-                long id = Input.id(req, "id");
-                new OrderService().changeStatus(id, Web.user(req).getId(), false,
+                orderId = Input.id(req, "id");
+                new OrderService().changeStatus(orderId, Web.user(req).getId(), false,
                         Input.required(req, "action", 20), null);
                 Web.flash(req, "订单状态已更新");
-                Web.redirect(req, resp, "/order?id=" + id);
             } else {
                 resp.sendError(405);
+                return;
             }
+            Web.redirect(req, resp, "/order?id=" + orderId);
         } catch (IllegalArgumentException e) {
             if ("/checkout".equals(req.getServletPath())) {
-                req.setAttribute("error", e.getMessage());
-                resp.setStatus(400);
                 try {
                     prepareCheckout(req);
                 } catch (SQLException sql) {
                     throw new ServletException(sql);
                 }
-                Web.view(req, resp, "checkout");
+                Web.error(req, resp, 400, "checkout", e.getMessage());
             } else {
                 throw e;
             }

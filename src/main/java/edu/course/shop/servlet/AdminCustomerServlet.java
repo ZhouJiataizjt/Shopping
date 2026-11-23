@@ -22,7 +22,9 @@ public class AdminCustomerServlet extends HttpServlet {
             if ("/admin/customer-form".equals(req.getServletPath())) {
                 showForm(req, resp);
             } else {
-                showList(req, resp);
+                // 查询列表：读取条件 → DAO 查询 → request 存数据 → forward。
+                req.setAttribute("customers", dao.findCustomers(Input.text(req, "keyword", 80)));
+                Web.view(req, resp, "admin/customers");
             }
         } catch (SQLException e) {
             throw new ServletException(e);
@@ -42,21 +44,14 @@ public class AdminCustomerServlet extends HttpServlet {
             }
             Web.redirect(req, resp, "/admin/customers");
         } catch (IllegalArgumentException e) {
-            showError(req, resp, e.getMessage());
+            Web.error(req, resp, 400, "admin/customer-form", e.getMessage());
         } catch (SQLException e) {
             if ("23000".equals(e.getSQLState())) {
-                showError(req, resp, "用户名或邮箱已被使用");
+                Web.error(req, resp, 400, "admin/customer-form", "用户名或邮箱已被使用");
             } else {
                 throw new ServletException(e);
             }
         }
-    }
-
-    /** 查询列表：读取条件 → DAO 查询 → request 存数据 → forward。 */
-    private void showList(HttpServletRequest req, HttpServletResponse resp)
-            throws SQLException, ServletException, IOException {
-        req.setAttribute("customers", dao.findCustomers(Input.text(req, "keyword", 80)));
-        Web.view(req, resp, "admin/customers");
     }
 
     /** 无 id 为新增，有 id 为编辑；两种情况共用一个 JSP 表单。 */
@@ -84,22 +79,12 @@ public class AdminCustomerServlet extends HttpServlet {
         customer.setActive("true".equals(req.getParameter("active")));
         String password = Input.password(req, create);
         if (create) {
-            String username = Input.required(req, "username", 30);
-            if (!username.matches("[a-zA-Z0-9_]{3,30}")) {
-                throw new IllegalArgumentException("用户名应为 3～30 位字母、数字或下划线");
-            }
+            String username = Input.username(req);
             customer.setUsername(username);
             dao.create(customer, password);
         } else {
             customer.setId(Input.id(req, "id"));
             dao.update(customer, password);
         }
-    }
-
-    private void showError(HttpServletRequest req, HttpServletResponse resp, String error)
-            throws ServletException, IOException {
-        req.setAttribute("error", error);
-        resp.setStatus(400);
-        Web.view(req, resp, "admin/customer-form");
     }
 }

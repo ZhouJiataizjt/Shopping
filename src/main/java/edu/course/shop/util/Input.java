@@ -50,6 +50,15 @@ public final class Input {
         throw new IllegalArgumentException("数量必须在 " + min + " 到 " + max + " 之间");
     }
 
+    /** 登录、注册和后台新增使用相同的用户名规则。 */
+    public static String username(HttpServletRequest request) {
+        String username = required(request, "username", 30);
+        if (!username.matches("[a-zA-Z0-9_]{3,30}")) {
+            throw new IllegalArgumentException("用户名应为 3～30 位字母、数字或下划线");
+        }
+        return username;
+    }
+
     public static String email(HttpServletRequest request) {
         String email = required(request, "email", 100).toLowerCase();
         if (!email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {

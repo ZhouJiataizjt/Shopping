@@ -64,17 +64,13 @@ public class SecurityFilter implements Filter {
                 return;
             }
             if (adminPath && !"ADMIN".equals(user.getRole())) {
-                resp.setStatus(403);
-                req.setAttribute("error", "此页面仅管理员可访问");
-                Web.view(req, resp, "error");
+                Web.error(req, resp, 403, "error", "此页面仅管理员可访问");
                 return;
             }
             // 4. 写操作必须携带当前会话的 CSRF 令牌。
             if ("POST".equals(req.getMethod())
                     && !session.getAttribute("csrf").equals(req.getParameter("csrf"))) {
-                resp.setStatus(403);
-                req.setAttribute("error", "页面已过期，请刷新页面后重新提交");
-                Web.view(req, resp, "error");
+                Web.error(req, resp, 403, "error", "页面已过期，请刷新页面后重新提交");
                 return;
             }
             if ("GET".equals(req.getMethod())) {
@@ -84,15 +80,11 @@ public class SecurityFilter implements Filter {
             // 5. 检查通过后才交给目标 Servlet；异常统一显示错误页。
             chain.doFilter(req, resp);
         } catch (IllegalArgumentException e) {
-            resp.setStatus(400);
-            req.setAttribute("error", e.getMessage());
-            Web.view(req, resp, "error");
+            Web.error(req, resp, 400, "error", e.getMessage());
         } catch (Exception e) {
             req.getServletContext().log("请求处理失败：" + path, e);
             if (!resp.isCommitted()) {
-                resp.setStatus(500);
-                req.setAttribute("error", "服务暂时无法处理该请求，请稍后重试");
-                Web.view(req, resp, "error");
+                Web.error(req, resp, 500, "error", "服务暂时无法处理该请求，请稍后重试");
             }
         }
     }

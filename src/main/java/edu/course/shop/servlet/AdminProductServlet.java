@@ -23,7 +23,9 @@ public class AdminProductServlet extends HttpServlet {
             if ("/admin/product-form".equals(req.getServletPath())) {
                 showForm(req, resp);
             } else {
-                showList(req, resp);
+                // 查询列表：读取条件 → DAO 查询 → request 存数据 → forward。
+                req.setAttribute("products", dao.list(Input.text(req, "keyword", 80), "", true));
+                Web.view(req, resp, "admin/products");
             }
         } catch (SQLException e) {
             throw new ServletException(e);
@@ -43,19 +45,10 @@ public class AdminProductServlet extends HttpServlet {
             }
             Web.redirect(req, resp, "/admin/products");
         } catch (IllegalArgumentException e) {
-            req.setAttribute("error", e.getMessage());
-            resp.setStatus(400);
-            Web.view(req, resp, "admin/product-form");
+            Web.error(req, resp, 400, "admin/product-form", e.getMessage());
         } catch (SQLException e) {
             throw new ServletException(e);
         }
-    }
-
-    /** 查询列表：读取条件 → DAO 查询 → request 存数据 → forward。 */
-    private void showList(HttpServletRequest req, HttpServletResponse resp)
-            throws SQLException, ServletException, IOException {
-        req.setAttribute("products", dao.list(Input.text(req, "keyword", 80), "", true));
-        Web.view(req, resp, "admin/products");
     }
 
     /** 无 id 为新增，有 id 为编辑；两种情况共用一个 JSP 表单。 */
@@ -96,5 +89,4 @@ public class AdminProductServlet extends HttpServlet {
         product.setActive("true".equals(req.getParameter("active")));
         dao.save(product);
     }
-
 }

@@ -33,17 +33,15 @@ public class AuthServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         if ("/logout".equals(req.getServletPath())) {
-            logout(req, resp);
+            req.getSession().invalidate();
+            Web.redirect(req, resp, "/products");
             return;
         }
         boolean registering = "/register".equals(req.getServletPath());
         String view = registering ? "register" : "login";
         try {
             // 1. 登录和注册共用用户名、密码的基本校验。
-            String username = Input.required(req, "username", 30);
-            if (!username.matches("[a-zA-Z0-9_]{3,30}")) {
-                throw new IllegalArgumentException("用户名应为 3～30 位字母、数字或下划线");
-            }
+            String username = Input.username(req);
             String password = Input.password(req, true);
             if (registering) {
                 register(req, resp, username, password);
@@ -51,10 +49,10 @@ public class AuthServlet extends HttpServlet {
                 login(req, resp, username, password);
             }
         } catch (IllegalArgumentException e) {
-            showError(req, resp, view, e.getMessage());
+            Web.error(req, resp, 400, view, e.getMessage());
         } catch (SQLException e) {
             if ("23000".equals(e.getSQLState())) {
-                showError(req, resp, view, "用户名或邮箱已被使用");
+                Web.error(req, resp, 400, view, "用户名或邮箱已被使用");
             } else {
                 throw new ServletException(e);
             }
@@ -108,18 +106,5 @@ public class AuthServlet extends HttpServlet {
         }
         req.getSession().setAttribute("loginStart", start);
         req.getSession().setAttribute("loginCount", count + 1);
-    }
-
-    private void logout(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        req.getSession().invalidate();
-        Web.redirect(req, resp, "/products");
-    }
-
-    private void showError(HttpServletRequest req, HttpServletResponse resp, String view, String error)
-            throws ServletException, IOException {
-        req.setAttribute("error", error);
-        resp.setStatus(400);
-        // 转发保留本次 request，JSP 可以显示错误并回显已填字段。
-        Web.view(req, resp, view);
     }
 }

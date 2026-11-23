@@ -184,6 +184,11 @@ try:
     failed.form("/login", {"username": "admin", "password": "wrong_password_123"}, expected=400)
     check("用户名或密码错误" in failed.html, "登录失败转发回表单并显示错误")
 
+    failed.form("/register", {"username": "bad-name", "password": PASSWORD},
+                expected=400, get="/register")
+    check("用户名应为" in failed.html and "创建你的账号" in failed.html,
+          "注册使用统一用户名校验并回显错误表单")
+
     admin.login("admin", ACCOUNTS["admin"])
     for path in ["/admin", "/admin/products", "/admin/product-form", "/admin/orders",
                  "/admin/customers", "/admin/customer-form", "/admin/mail"]:
@@ -196,6 +201,18 @@ try:
     }, get="/admin/customer-form")
     managed_id = int(sql("SELECT id FROM users WHERE username='" + PREFIX + "_managed'"))
     users.append(managed_id)
+    invalid_customer = {
+        "id": "", "username": "bad-name", "name": "校验测试",
+        "email": PREFIX + "_invalid@example.invalid", "phone": "", "password": PASSWORD
+    }
+    admin.form("/admin/customer-form", invalid_customer, expected=400, get="/admin/customer-form")
+    check("用户名应为" in admin.html and "新增顾客" in admin.html,
+          "后台新增顾客使用统一用户名校验和错误响应")
+    invalid_customer["username"] = PREFIX + "_managed"
+    admin.form("/admin/customer-form", invalid_customer, expected=400, get="/admin/customer-form")
+    check("用户名或邮箱已被使用" in admin.html,
+          "数据库唯一约束错误仍以 400 返回原表单")
+
     managed = Browser()
     managed.login(PREFIX + "_managed", PASSWORD)
     check(managed.request("/orders") == 200 and managed.url == "/orders",
@@ -216,6 +233,12 @@ try:
     admin.form("/admin/product-form", product_form(PREFIX + "_product", 5, product_id))
     check(sql("SELECT price FROM products WHERE id=" + str(product_id)) == "10.25",
           "商品新增与修改")
+
+    invalid_product = product_form(PREFIX + "_invalid")
+    invalid_product["category"] = "无效分类"
+    admin.form("/admin/product-form", invalid_product, expected=400, get="/admin/product-form")
+    check("请选择有效分类" in admin.html and "新增商品" in admin.html,
+          "商品校验错误统一转发回商品表单")
 
     cart(first, product_id, 2)
     check("20.50" in first.html, "购物车数量与金额计算")

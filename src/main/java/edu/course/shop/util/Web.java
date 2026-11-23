@@ -29,6 +29,16 @@ public final class Web {
         response.sendRedirect(request.getContextPath() + path);
     }
 
+    /** 错误响应：设状态码 → 存提示 → 转发回指定 JSP。 */
+    public static void error(HttpServletRequest request, HttpServletResponse response,
+                             int status, String view, String message)
+            throws ServletException, IOException {
+        response.setStatus(status);
+        request.setAttribute("error", message);
+        // 转发保留本次 request，JSP 可以显示错误并回显已填字段。
+        view(request, response, view);
+    }
+
     /** 一次性提示先存 Session；重定向后的 GET 读取并删除。 */
     public static void flash(HttpServletRequest request, String text) {
         request.getSession().setAttribute("flash", text);
