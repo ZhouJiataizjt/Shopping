@@ -1,5 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
-<%-- 视图只显示 Servlet 传入的数据；所有写操作通过带 CSRF 的 POST 表单提交。 --%>
+<%-- 商品详情由 product Bean 提供；加入购物车只提交商品编号和数量。 --%>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <div class="breadcrumb">
     <a href="${ctx}/products">全部商品</a>
@@ -29,7 +29,8 @@
             <input type="hidden" name="csrf" value="${sessionScope.csrf}">
             <input type="hidden" name="action" value="add">
             <input type="hidden" name="productId" value="${product.id}">
-            <label>购买数量<input type="number" name="quantity" min="1" max="99" value="1" required>
+            <label>购买数量
+                <input type="number" name="quantity" min="1" max="99" value="1" required>
             </label>
             <button class="button" type="submit" ${product.stock == 0 ? 'disabled' : ''}>${product.stock == 0 ? '暂时售罄' : '加入购物车'}</button>
         </form>

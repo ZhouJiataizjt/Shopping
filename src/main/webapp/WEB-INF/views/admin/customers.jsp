@@ -1,5 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
-<%-- 视图只显示 Servlet 传入的数据；所有写操作通过带 CSRF 的 POST 表单提交。 --%>
+<%-- GET 查询关键词；customers 来自 request，forEach 将每个 User 展示为一行。 --%>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <%@ include file="/WEB-INF/views/common/admin-nav.jspf" %>
 <div class="section-heading">
@@ -10,7 +10,8 @@
     <a class="button small" href="${ctx}/admin/customer-form">＋ 新增顾客</a>
 </div>
 <form class="filter-row" action="${ctx}/admin/customers" method="get">
-    <label>姓名 / 用户名 / 邮箱<input name="keyword" maxlength="80" value="<c:out value='${param.keyword}'/>">
+    <label>姓名 / 用户名 / 邮箱
+        <input name="keyword" maxlength="80" value="<c:out value='${param.keyword}'/>">
     </label>
     <button class="button secondary small" type="submit">查询</button>
 </form>

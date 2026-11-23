@@ -1,5 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
-<%-- 视图只显示 Servlet 传入的数据；所有写操作通过带 CSRF 的 POST 表单提交。 --%>
+<%-- 错误信息来自 request；只显示可向用户公开的提示。 --%>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <section class="empty-state">
     <span class="eyebrow">PLEASE CHECK</span>

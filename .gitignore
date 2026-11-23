@@ -1,6 +1,35 @@
-target/
+# 本机账号、私密笔记、学习资料及同步临时文件
 .local/
+
+# Maven 构建结果及零散编译产物
+target/
+*.war
+*.class
+
+# 实际环境配置；允许提交无凭据的示例模板
 .env
+.env.*
+!.env.example
+!.env.*.example
+database.properties
+mail.properties
+
+# SSH 私钥、证书与其他私密凭据
+.ssh/
+id_rsa*
+id_ed25519*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# 日志、数据库备份、编辑器文件
 *.log
+*.sql.gz
+*.dump
+backups/
 .idea/
 .vscode/
+*.swp
+.DS_Store
+Thumbs.db

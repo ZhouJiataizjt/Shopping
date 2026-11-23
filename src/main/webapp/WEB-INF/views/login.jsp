@@ -1,5 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
-<%-- 视图只显示 Servlet 传入的数据；所有写操作通过带 CSRF 的 POST 表单提交。 --%>
+<%-- POST /login；登录成功写 Session 并重定向，失败转发回本页显示错误。 --%>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <section class="auth-layout">
     <div class="auth-story">
@@ -13,9 +13,11 @@
         <p class="muted">顾客与管理员使用同一个登录入口。</p>
         <form action="${ctx}/login" method="post" class="stack-form">
             <input type="hidden" name="csrf" value="${sessionScope.csrf}">
-            <label>用户名<input name="username" required maxlength="30" autocomplete="username" value="<c:out value='${param.username}'/>">
+            <label>用户名
+                <input name="username" required maxlength="30" autocomplete="username" value="<c:out value='${param.username}'/>">
             </label>
-            <label>密码<input name="password" type="password" required autocomplete="current-password">
+            <label>密码
+                <input name="password" type="password" required autocomplete="current-password">
             </label>
             <button class="button wide" type="submit">登录</button>
         </form>

@@ -1,5 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
-<%-- 视图只显示 Servlet 传入的数据；所有写操作通过带 CSRF 的 POST 表单提交。 --%>
+<%-- 页面总额仅供预览；真正下单时服务器重新校验价格与库存。 --%>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <div class="page-heading">
     <div>
@@ -41,35 +41,35 @@
                             <button class="text-button" type="submit">更新</button>
                         </form>
                         <strong>¥<fmt:formatNumber value="${item.subtotal}" pattern="0.00" />
-                    </strong>
-                    <form action="${ctx}/cart" method="post">
-                        <input type="hidden" name="csrf" value="${sessionScope.csrf}">
-                        <input type="hidden" name="productId" value="${item.product.id}">
-                        <input type="hidden" name="action" value="remove">
-                        <button class="text-button danger-text" type="submit">移除</button>
-                    </form>
+                        </strong>
+                        <form action="${ctx}/cart" method="post">
+                            <input type="hidden" name="csrf" value="${sessionScope.csrf}">
+                            <input type="hidden" name="productId" value="${item.product.id}">
+                            <input type="hidden" name="action" value="remove">
+                            <button class="text-button danger-text" type="submit">移除</button>
+                        </form>
+                    </div>
+                </c:forEach>
+            </div>
+            <aside class="panel summary-panel">
+                <h2>订单预览</h2>
+                <div class="summary-line">
+                    <span>商品种类</span>
+                    <span>${items.size()} 种</span>
                 </div>
-            </c:forEach>
+                <div class="summary-line">
+                    <span>运费</span>
+                    <span>¥0.00</span>
+                </div>
+                <div class="summary-total">
+                    <span>合计</span>
+                    <strong>¥<fmt:formatNumber value="${total}" pattern="0.00" />
+                    </strong>
+                </div>
+                <a class="button wide" href="${ctx}/checkout">去结算 →</a>
+                <p class="fine-print">最终金额与库存将在提交订单时重新核实。</p>
+            </aside>
         </div>
-        <aside class="panel summary-panel">
-            <h2>订单预览</h2>
-            <div class="summary-line">
-                <span>商品种类</span>
-                <span>${items.size()} 种</span>
-            </div>
-            <div class="summary-line">
-                <span>运费</span>
-                <span>¥0.00</span>
-            </div>
-            <div class="summary-total">
-                <span>合计</span>
-                <strong>¥<fmt:formatNumber value="${total}" pattern="0.00" />
-            </strong>
-        </div>
-        <a class="button wide" href="${ctx}/checkout">去结算 →</a>
-        <p class="fine-print">最终金额与库存将在提交订单时重新核实。</p>
-    </aside>
-</div>
-</c:otherwise>
+    </c:otherwise>
 </c:choose>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

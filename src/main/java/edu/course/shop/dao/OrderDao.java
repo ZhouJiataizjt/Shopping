@@ -1,4 +1,4 @@
-// AI 辅助初始实现（Codex）；请结合 docs/代码阅读与记忆路线.md 理解和复核。
+// AI 辅助初始实现（Codex）；辅助范围见 docs/AI使用情况说明.md；核心逻辑需本人理解和复核。
 package edu.course.shop.dao;
 
 import edu.course.shop.model.Order;
@@ -9,7 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class OrderDao {
-    public static Order read(ResultSet rs) throws SQLException {
+    /** ResultSet 当前行 → JavaBean，不移动游标。 */
+    public static Order mapRow(ResultSet rs) throws SQLException {
         Order order = new Order();
         order.setId(rs.getLong("id"));
         order.setOrderNo(rs.getString("order_no"));
@@ -25,6 +26,7 @@ public class OrderDao {
         return order;
     }
 
+    /** userId 为空表示管理员查询全部订单，否则仅查询当前用户。 */
     public List<Order> list(Long userId, String status) throws SQLException {
         String sql = "SELECT * FROM orders WHERE (? IS NULL OR user_id=?) AND (?='' OR status=?) ORDER BY id DESC";
         List<Order> orders = new ArrayList<>();
@@ -36,14 +38,15 @@ public class OrderDao {
             ps.setString(4, status);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    orders.add(read(rs));
+                    orders.add(mapRow(rs));
                 }
             }
         }
         return orders;
     }
 
-    public Order find(long id) throws SQLException {
+    /** 先查订单主表，再用同一连接读取订单明细。 */
+    public Order findById(long id) throws SQLException {
         try (Connection conn = DBUtil.getConn();
              PreparedStatement ps = conn.prepareStatement("SELECT * FROM orders WHERE id=?")) {
             ps.setLong(1, id);
@@ -52,13 +55,14 @@ public class OrderDao {
                 if (!rs.next()) {
                     return null;
                 }
-                order = read(rs);
+                order = mapRow(rs);
             }
             order.setItems(items(conn, id));
             return order;
         }
     }
 
+    /** 读取下单时的名称、价格快照，不使用当前商品价格。 */
     public List<OrderItem> items(Connection conn, long orderId) throws SQLException {
         List<OrderItem> result = new ArrayList<>();
         try (PreparedStatement ps = conn.prepareStatement(

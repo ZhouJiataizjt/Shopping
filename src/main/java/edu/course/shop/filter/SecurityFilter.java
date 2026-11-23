@@ -1,4 +1,4 @@
-// AI 辅助初始实现（Codex）；请结合 docs/代码阅读与记忆路线.md 理解和复核。
+// AI 辅助初始实现（Codex）；辅助范围见 docs/AI使用情况说明.md；核心逻辑需本人理解和复核。
 package edu.course.shop.filter;
 
 import edu.course.shop.dao.UserDao;
@@ -21,6 +21,7 @@ public class SecurityFilter implements Filter {
             throws IOException, ServletException {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse resp = (HttpServletResponse) response;
+        // 1. 读取参数前统一编码；响应头限制不安全的页面行为。
         req.setCharacterEncoding("UTF-8");
         resp.setCharacterEncoding("UTF-8");
         resp.setHeader("X-Content-Type-Options", "nosniff");
@@ -36,6 +37,7 @@ public class SecurityFilter implements Filter {
         }
         resp.setHeader("Cache-Control", "no-store");
         req.setAttribute("path", path);
+        // 2. Session 保存身份和令牌；静态资源无需创建会话。
         HttpSession session = req.getSession();
         if (session.getAttribute("csrf") == null) {
             session.setAttribute("csrf", Web.token());
@@ -54,6 +56,7 @@ public class SecurityFilter implements Filter {
                     session.setAttribute("user", user);
                 }
             }
+            // 3. 先检查是否登录，再检查管理员角色。
             boolean adminPath = path.equals("/admin") || path.startsWith("/admin/");
             if ((adminPath || PRIVATE_PATHS.contains(path)) && user == null) {
                 Web.flash(req, "请先登录后继续");
@@ -66,6 +69,7 @@ public class SecurityFilter implements Filter {
                 Web.view(req, resp, "error");
                 return;
             }
+            // 4. 写操作必须携带当前会话的 CSRF 令牌。
             if ("POST".equals(req.getMethod())
                     && !session.getAttribute("csrf").equals(req.getParameter("csrf"))) {
                 resp.setStatus(403);
@@ -77,6 +81,7 @@ public class SecurityFilter implements Filter {
                 req.setAttribute("flash", session.getAttribute("flash"));
                 session.removeAttribute("flash");
             }
+            // 5. 检查通过后才交给目标 Servlet；异常统一显示错误页。
             chain.doFilter(req, resp);
         } catch (IllegalArgumentException e) {
             resp.setStatus(400);

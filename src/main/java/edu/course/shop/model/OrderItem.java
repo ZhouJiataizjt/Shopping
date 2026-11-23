@@ -1,4 +1,4 @@
-// AI 辅助初始实现（Codex）；请结合 docs/代码阅读与记忆路线.md 理解和复核。
+// AI 辅助初始实现（Codex）；辅助范围见 docs/AI使用情况说明.md；核心逻辑需本人理解和复核。
 package edu.course.shop.model;
 
 /** OrderItem 数据对象：只保存数据，不执行 SQL，也不处理页面跳转。 */

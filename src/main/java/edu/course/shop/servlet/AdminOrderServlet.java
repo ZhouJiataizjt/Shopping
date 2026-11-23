@@ -1,4 +1,4 @@
-// AI 辅助初始实现（Codex）；请结合 docs/代码阅读与记忆路线.md 理解和复核。
+// AI 辅助初始实现（Codex）；辅助范围见 docs/AI使用情况说明.md；核心逻辑需本人理解和复核。
 package edu.course.shop.servlet;
 
 import edu.course.shop.dao.OrderDao;
@@ -10,6 +10,7 @@ import javax.servlet.*;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 
+/** 订单管理：查询订单、提交发货；权限由过滤器和业务类共同核验。 */
 @WebServlet("/admin/orders")
 public class AdminOrderServlet extends HttpServlet {
     @Override

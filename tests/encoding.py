@@ -6,6 +6,7 @@ import urllib.request
 import urllib.parse
 import http.cookiejar
 import json
+from datetime import date
 from html.parser import HTMLParser
 
 root = Path(__file__).resolve().parents[1]
@@ -58,15 +59,16 @@ for path, phrases in [
     ("/admin/orders", ["订单管理", "收货人"]),
     ("/admin/customers", ["顾客管理", "姓名"]),
     ("/admin/customer-form", ["新增顾客", "初始密码"]),
-    ("/admin/mail", ["邮件通知", "SMTP 设置", "尚未启用"]),
+    ("/admin/mail", ["邮件通知", "SMTP 设置"]),
     ("/cart", ["购物车"]),
     ("/checkout", ["确认订单"]),
     ("/orders", ["我的订单"])
 ]:
     get(path, phrases)
 
-(root / "docs/encoding-results.json").write_text(
-    json.dumps({"date": "2026-10-26", "passed_pages": results,
+(root / "docs/测试结果").mkdir(parents=True, exist_ok=True)
+(root / "docs/测试结果/encoding.json").write_text(
+    json.dumps({"date": date.today().isoformat(), "passed_pages": results,
                 "checks": "UTF-8 header + literal JSP text + shared footer + database Chinese"},
                ensure_ascii=False, indent=2), encoding="utf-8")
 print("Encoding regression passed:", len(results))

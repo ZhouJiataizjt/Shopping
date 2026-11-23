@@ -1,5 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
-<%-- 视图只显示 Servlet 传入的数据；所有写操作通过带 CSRF 的 POST 表单提交。 --%>
+<%-- 显示订单快照；按钮只是入口，服务器还会校验身份与订单状态。 --%>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <div class="page-heading">
     <div>
@@ -22,37 +22,37 @@
     </c:if>
     <c:if test="${order.status == 'SHIPPED' || order.status == 'COMPLETED'}">
         <p>物流单号：<strong>
-            <c:out value="${order.trackingNo}" />
-        </strong>
-    </p>
-</c:if>
-<c:if test="${sessionScope.user.id == order.userId}">
-    <div class="action-row">
-        <c:if test="${order.status == 'PENDING'}">
-            <form action="${ctx}/order" method="post">
-                <input type="hidden" name="csrf" value="${sessionScope.csrf}">
-                <input type="hidden" name="id" value="${order.id}">
-                <input type="hidden" name="action" value="pay">
-                <button class="button" type="submit">模拟支付 ¥<fmt:formatNumber value="${order.total}" pattern="0.00" />
-            </button>
-        </form>
-        <form action="${ctx}/order" method="post" data-confirm="确认取消此订单并释放库存？">
-            <input type="hidden" name="csrf" value="${sessionScope.csrf}">
-            <input type="hidden" name="id" value="${order.id}">
-            <input type="hidden" name="action" value="cancel">
-            <button class="button secondary" type="submit">取消订单</button>
-        </form>
+                <c:out value="${order.trackingNo}" />
+            </strong>
+        </p>
     </c:if>
-    <c:if test="${order.status == 'SHIPPED'}">
-        <form action="${ctx}/order" method="post">
-            <input type="hidden" name="csrf" value="${sessionScope.csrf}">
-            <input type="hidden" name="id" value="${order.id}">
-            <input type="hidden" name="action" value="receive">
-            <button class="button" type="submit">确认收货</button>
-        </form>
+    <c:if test="${sessionScope.user.id == order.userId}">
+        <div class="action-row">
+            <c:if test="${order.status == 'PENDING'}">
+                <form action="${ctx}/order" method="post">
+                    <input type="hidden" name="csrf" value="${sessionScope.csrf}">
+                    <input type="hidden" name="id" value="${order.id}">
+                    <input type="hidden" name="action" value="pay">
+                    <button class="button" type="submit">模拟支付 ¥<fmt:formatNumber value="${order.total}" pattern="0.00" />
+                    </button>
+                </form>
+                <form action="${ctx}/order" method="post" data-confirm="确认取消此订单并释放库存？">
+                    <input type="hidden" name="csrf" value="${sessionScope.csrf}">
+                    <input type="hidden" name="id" value="${order.id}">
+                    <input type="hidden" name="action" value="cancel">
+                    <button class="button secondary" type="submit">取消订单</button>
+                </form>
+            </c:if>
+            <c:if test="${order.status == 'SHIPPED'}">
+                <form action="${ctx}/order" method="post">
+                    <input type="hidden" name="csrf" value="${sessionScope.csrf}">
+                    <input type="hidden" name="id" value="${order.id}">
+                    <input type="hidden" name="action" value="receive">
+                    <button class="button" type="submit">确认收货</button>
+                </form>
+            </c:if>
+        </div>
     </c:if>
-</div>
-</c:if>
 </section>
 <div class="cart-layout">
     <section class="panel">
@@ -74,35 +74,35 @@
                                 <c:out value="${item.productName}" />
                             </td>
                             <td>¥<fmt:formatNumber value="${item.price}" pattern="0.00" />
-                        </td>
-                        <td>${item.quantity}</td>
-                        <td>¥<fmt:formatNumber value="${item.subtotal}" pattern="0.00" />
-                    </td>
-                </tr>
-            </c:forEach>
-        </tbody>
-    </table>
-</div>
-<div class="summary-total">
-    <span>订单金额</span>
-    <strong>¥<fmt:formatNumber value="${order.total}" pattern="0.00" />
-</strong>
-</div>
-</section>
-<aside class="panel summary-panel">
-    <h2>收货信息</h2>
-    <p>
-        <strong>
-            <c:out value="${order.recipient}" />
-        </strong> · <c:out value="${order.phone}" />
-    </p>
-    <p>
-        <c:out value="${order.address}" />
-    </p>
-    <p class="muted">
-        <c:out value="${order.email}" />
-    </p>
-    <p class="fine-print">商品名称和价格以创建订单时的记录为准。</p>
-</aside>
+                            </td>
+                            <td>${item.quantity}</td>
+                            <td>¥<fmt:formatNumber value="${item.subtotal}" pattern="0.00" />
+                            </td>
+                        </tr>
+                    </c:forEach>
+                </tbody>
+            </table>
+        </div>
+        <div class="summary-total">
+            <span>订单金额</span>
+            <strong>¥<fmt:formatNumber value="${order.total}" pattern="0.00" />
+            </strong>
+        </div>
+    </section>
+    <aside class="panel summary-panel">
+        <h2>收货信息</h2>
+        <p>
+            <strong>
+                <c:out value="${order.recipient}" />
+            </strong> · <c:out value="${order.phone}" />
+        </p>
+        <p>
+            <c:out value="${order.address}" />
+        </p>
+        <p class="muted">
+            <c:out value="${order.email}" />
+        </p>
+        <p class="fine-print">商品名称和价格以创建订单时的记录为准。</p>
+    </aside>
 </div>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

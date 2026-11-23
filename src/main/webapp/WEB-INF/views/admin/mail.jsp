@@ -1,5 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
-<%-- 视图只显示 Servlet 传入的数据；所有写操作通过带 CSRF 的 POST 表单提交。 --%>
+<%-- 授权码不回显到 HTML；页面只显示是否已设置，失败任务可手动重试。 --%>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <%@ include file="/WEB-INF/views/common/admin-nav.jspf" %>
 <div class="section-heading">
@@ -18,25 +18,30 @@
         <input type="hidden" name="csrf" value="${sessionScope.csrf}">
         <input type="hidden" name="action" value="settings">
         <div class="form-grid">
-            <label>SMTP 服务器<input name="host" maxlength="200" placeholder="例如 smtp.example.com" value="<c:out value='${smtp.host}'/>">
+            <label>SMTP 服务器
+                <input name="host" maxlength="200" placeholder="例如 smtp.example.com" value="<c:out value='${smtp.host}'/>">
             </label>
-            <label>端口<input name="port" type="number" min="1" max="65535" value="<c:out value='${empty smtp.port ? "587" : smtp.port}'/>">
+            <label>端口
+                <input name="port" type="number" min="1" max="65535" value="<c:out value='${empty smtp.port ? "587" : smtp.port}'/>">
             </label>
-            <label>登录用户名<input name="username" maxlength="100" value="<c:out value='${smtp.username}'/>">
+            <label>登录用户名
+                <input name="username" maxlength="100" value="<c:out value='${smtp.username}'/>">
             </label>
-            <label>发件邮箱<input name="email" type="email" maxlength="100" value="<c:out value='${smtp.from}'/>">
+            <label>发件邮箱
+                <input name="email" type="email" maxlength="100" value="<c:out value='${smtp.from}'/>">
             </label>
-            <label>授权码<input name="password" type="password" autocomplete="new-password">
+            <label>授权码
+                <input name="password" type="password" autocomplete="new-password">
                 <small>${hasPassword ? '已保存授权码，留空保持原值' : '请使用邮箱服务商提供的 SMTP 授权码'}</small>
             </label>
             <label>加密方式<select name="mode">
-                <option value="starttls" ${smtp.mode == 'starttls' ? 'selected' : ''}>STARTTLS（通常 587）</option>
-                <option value="ssl" ${smtp.mode == 'ssl' ? 'selected' : ''}>SSL/TLS（通常 465）</option>
-            </select>
-        </label>
-    </div>
-    <label class="checkbox-label">
-        <input type="checkbox" name="enabled" value="true" ${smtpReady ? 'checked' : ''}>启用自动发送</label>
+                    <option value="starttls" ${smtp.mode == 'starttls' ? 'selected' : ''}>STARTTLS（通常 587）</option>
+                    <option value="ssl" ${smtp.mode == 'ssl' ? 'selected' : ''}>SSL/TLS（通常 465）</option>
+                </select>
+            </label>
+        </div>
+        <label class="checkbox-label">
+            <input type="checkbox" name="enabled" value="true" ${smtpReady ? 'checked' : ''}>启用自动发送</label>
         <button class="button" type="submit">保存设置</button>
     </form>
 </section>

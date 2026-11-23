@@ -1,4 +1,4 @@
-// AI 辅助初始实现（Codex）；请结合 docs/代码阅读与记忆路线.md 理解和复核。
+// AI 辅助初始实现（Codex）；辅助范围见 docs/AI使用情况说明.md；核心逻辑需本人理解和复核。
 package edu.course.shop.servlet;
 
 import edu.course.shop.dao.ReportDao;
@@ -11,6 +11,7 @@ import javax.servlet.*;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 
+/** 后台概览与邮件设置：统计查询交给 DAO，发信交给 MailService。 */
 @WebServlet({"/admin", "/admin/", "/admin/mail"})
 public class AdminDashboardServlet extends HttpServlet {
     @Override

@@ -1,4 +1,4 @@
-// AI 辅助初始实现（Codex）；请结合 docs/代码阅读与记忆路线.md 理解和复核。
+// AI 辅助初始实现（Codex）；辅助范围见 docs/AI使用情况说明.md；核心逻辑需本人理解和复核。
 package edu.course.shop.servlet;
 
 import edu.course.shop.dao.ProductDao;
@@ -10,6 +10,7 @@ import javax.servlet.*;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 
+/** 商品查询：接收查询条件，DAO 返回 Bean，JSP 展示结果。 */
 @WebServlet({"", "/products", "/product"})
 public class CatalogServlet extends HttpServlet {
     @Override
@@ -18,7 +19,7 @@ public class CatalogServlet extends HttpServlet {
         ProductDao dao = new ProductDao();
         try {
             if ("/product".equals(req.getServletPath())) {
-                Product product = dao.find(Input.id(req, "id"));
+                Product product = dao.findById(Input.id(req, "id"));
                 if (product == null || !product.isActive()) {
                     resp.setStatus(404);
                     req.setAttribute("error", "商品不存在或已下架");

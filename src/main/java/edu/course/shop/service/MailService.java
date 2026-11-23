@@ -1,4 +1,4 @@
-// AI 辅助初始实现（Codex）；请结合 docs/代码阅读与记忆路线.md 理解和复核。
+// AI 辅助初始实现（Codex）；辅助范围见 docs/AI使用情况说明.md；核心逻辑需本人理解和复核。
 package edu.course.shop.service;
 
 import edu.course.shop.util.DBUtil;
@@ -21,6 +21,7 @@ public class MailService implements ServletContextListener {
     private static final Path CONFIG = Path.of("/var/lib/course-shop/mail.properties");
     private ScheduledExecutorService executor;
 
+    /** 读取服务器外部配置；授权码不进入源码。 */
     public static synchronized Properties settings() throws IOException {
         Properties props = new Properties();
         if (Files.exists(CONFIG)) {
@@ -31,6 +32,7 @@ public class MailService implements ServletContextListener {
         return props;
     }
 
+    /** 先写临时文件再原子替换，避免读到半份配置。 */
     public static synchronized void save(Properties props) throws IOException {
         Path temp = CONFIG.resolveSibling("mail.properties.tmp");
         try (OutputStream out = Files.newOutputStream(temp)) {
@@ -45,6 +47,7 @@ public class MailService implements ServletContextListener {
                 && "true".equals(props.getProperty("enabled"));
     }
 
+    /** 应用启动时创建唯一工作线程，定时处理邮件队列。 */
     @Override
     public void contextInitialized(ServletContextEvent event) {
         executor = Executors.newSingleThreadScheduledExecutor(runnable -> {
@@ -61,6 +64,7 @@ public class MailService implements ServletContextListener {
         }, 15, 60, TimeUnit.SECONDS);
     }
 
+    /** 应用停止时结束线程，避免重新部署后遗留旧任务。 */
     @Override
     public void contextDestroyed(ServletContextEvent event) {
         executor.shutdownNow();
@@ -71,6 +75,7 @@ public class MailService implements ServletContextListener {
         }
     }
 
+    /** 取待发任务 → SMTP 发送 → 记录结果；失败最多自动尝试三次。 */
     public static synchronized void sendPending() throws Exception {
         Properties config = settings();
         if (!configured(config)) {

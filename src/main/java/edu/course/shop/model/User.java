@@ -1,17 +1,21 @@
-// AI 辅助初始实现（Codex）；请结合 docs/代码阅读与记忆路线.md 理解和复核。
+// AI 辅助初始实现（Codex）；辅助范围见 docs/AI使用情况说明.md；核心逻辑需本人理解和复核。
 package edu.course.shop.model;
 
 /** User 数据对象：只保存数据，不执行 SQL，也不处理页面跳转。 */
 public class User {
     private long id;
     private String username;
+    // 保存哈希，不保存明文；登录成功后不把哈希留在 Session 中。
     private String passwordHash;
     private String name;
     private String email;
     private String phone;
+    // ADMIN 为管理员，CUSTOMER 为顾客，角色不能由普通表单指定。
     private String role;
+    // 停用代替删除，历史订单继续保留。
     private boolean active;
 
+    // 标准 getter/setter 供 Servlet 和 JSP EL 读写，例如 ${customer.name}。
     public long getId() {
         return id;
     }

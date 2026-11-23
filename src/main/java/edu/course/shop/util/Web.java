@@ -1,4 +1,4 @@
-// AI 辅助初始实现（Codex）；请结合 docs/代码阅读与记忆路线.md 理解和复核。
+// AI 辅助初始实现（Codex）；辅助范围见 docs/AI使用情况说明.md；核心逻辑需本人理解和复核。
 package edu.course.shop.util;
 
 import edu.course.shop.model.User;
@@ -12,24 +12,29 @@ public final class Web {
     private Web() {
     }
 
+    /** Session 保存登录身份；request 只保存当前请求的页面数据。 */
     public static User user(HttpServletRequest request) {
         return (User) request.getSession().getAttribute("user");
     }
 
+    /** 等价于 RequestDispatcher.forward：保留 request，地址栏不变。 */
     public static void view(HttpServletRequest request, HttpServletResponse response, String name)
             throws ServletException, IOException {
         request.getRequestDispatcher("/WEB-INF/views/" + name + ".jsp").forward(request, response);
     }
 
+    /** 等价于 sendRedirect：浏览器重新请求，request 数据不会保留。 */
     public static void redirect(HttpServletRequest request, HttpServletResponse response, String path)
             throws IOException {
         response.sendRedirect(request.getContextPath() + path);
     }
 
+    /** 一次性提示先存 Session；重定向后的 GET 读取并删除。 */
     public static void flash(HttpServletRequest request, String text) {
         request.getSession().setAttribute("flash", text);
     }
 
+    /** 生成随机令牌，分别用于表单校验或结算去重。 */
     public static String token() {
         return UUID.randomUUID().toString();
     }

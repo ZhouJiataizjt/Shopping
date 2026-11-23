@@ -12,6 +12,7 @@ import urllib.parse
 import urllib.error
 import http.cookiejar
 import json
+from datetime import date
 import re
 import secrets
 import subprocess
@@ -178,10 +179,33 @@ try:
     check(first.request("/admin") == 403, "普通顾客无后台权限")
     check(first.request("/assets/style.css") == 200, "静态样式可访问")
 
+    failed = Browser()
+    failed.request("/login")
+    failed.form("/login", {"username": "admin", "password": "wrong_password_123"}, expected=400)
+    check("用户名或密码错误" in failed.html, "登录失败转发回表单并显示错误")
+
     admin.login("admin", ACCOUNTS["admin"])
     for path in ["/admin", "/admin/products", "/admin/product-form", "/admin/orders",
                  "/admin/customers", "/admin/customer-form", "/admin/mail"]:
         check(admin.request(path) == 200, "后台页面 " + path)
+
+    admin.form("/admin/customer-form", {
+        "id": "", "username": PREFIX + "_managed", "name": "后台新增顾客",
+        "email": PREFIX + "_managed@example.invalid", "phone": "13800000000",
+        "password": PASSWORD
+    }, get="/admin/customer-form")
+    managed_id = int(sql("SELECT id FROM users WHERE username='" + PREFIX + "_managed'"))
+    users.append(managed_id)
+    managed = Browser()
+    managed.login(PREFIX + "_managed", PASSWORD)
+    check(managed.request("/orders") == 200 and managed.url == "/orders",
+          "管理员新增顾客后可使用初始密码登录")
+    admin.form("/admin/customer-form", {
+        "id": managed_id, "name": "后台修改顾客", "email": PREFIX + "_managed@example.invalid",
+        "phone": "13800000000", "password": PASSWORD + "x", "active": "true"
+    }, get="/admin/customer-form?id=" + str(managed_id))
+    managed.login(PREFIX + "_managed", PASSWORD + "x")
+    check("后台修改顾客" in managed.html, "管理员修改顾客并重置密码")
 
     admin.form("/admin/product-form", product_form(PREFIX + "_product", 5),
                get="/admin/product-form")
@@ -309,9 +333,9 @@ finally:
         sql(f"DELETE FROM products WHERE id IN ({ids});")
     print("已恢复 SMTP 配置，并清理本次测试数据。", flush=True)
 
-(ROOT / "docs").mkdir(exist_ok=True)
-(ROOT / "docs/test-results.json").write_text(
-    json.dumps({"date": "2026-10-26", "passed": RESULTS}, ensure_ascii=False, indent=2),
+(ROOT / "docs/测试结果").mkdir(parents=True, exist_ok=True)
+(ROOT / "docs/测试结果/integration.json").write_text(
+    json.dumps({"date": date.today().isoformat(), "passed": RESULTS}, ensure_ascii=False, indent=2),
     encoding="utf-8"
 )
 print("ALL PASSED:", len(RESULTS), flush=True)

@@ -1,4 +1,4 @@
-// AI 辅助初始实现（Codex）；请结合 docs/代码阅读与记忆路线.md 理解和复核。
+// AI 辅助初始实现（Codex）；辅助范围见 docs/AI使用情况说明.md；核心逻辑需本人理解和复核。
 package edu.course.shop.servlet;
 
 import edu.course.shop.dao.*;
@@ -13,6 +13,7 @@ import javax.servlet.*;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.*;
 
+/** 订单控制器：展示页面、校验参数、调用业务类；事务由 OrderService 管理。 */
 @WebServlet({"/checkout", "/orders", "/order"})
 public class OrderServlet extends HttpServlet {
     @Override
@@ -26,7 +27,7 @@ public class OrderServlet extends HttpServlet {
                 req.setAttribute("orders", new OrderDao().list(Web.user(req).getId(), Input.text(req, "status", 20)));
                 Web.view(req, resp, "orders");
             } else {
-                Order order = new OrderDao().find(Input.id(req, "id"));
+                Order order = new OrderDao().findById(Input.id(req, "id"));
                 User user = Web.user(req);
                 if (order == null || (order.getUserId() != user.getId() && !"ADMIN".equals(user.getRole()))) {
                     resp.setStatus(404);

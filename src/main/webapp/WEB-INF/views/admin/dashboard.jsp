@@ -1,5 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
-<%-- 视图只显示 Servlet 传入的数据；所有写操作通过带 CSRF 的 POST 表单提交。 --%>
+<%-- summary 和 sales 是 DAO 的统计结果，JSP 只循环展示。 --%>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <%@ include file="/WEB-INF/views/common/admin-nav.jspf" %>
 <div class="section-heading">
@@ -12,24 +12,24 @@
     <article class="metric">
         <span>累计销售额</span>
         <strong>¥<fmt:formatNumber value="${summary.revenue}" pattern="0.00" />
-    </strong>
-    <small>已支付、已发货、已完成订单</small>
-</article>
-<article class="metric">
-    <span>待发货订单</span>
-    <strong>${summary.waiting}</strong>
-    <a href="${ctx}/admin/orders?status=PAID">去处理 →</a>
-</article>
-<article class="metric">
-    <span>在售商品</span>
-    <strong>${summary.products}</strong>
-    <a href="${ctx}/admin/products">管理商品 →</a>
-</article>
-<article class="metric">
-    <span>有效顾客</span>
-    <strong>${summary.customers}</strong>
-    <a href="${ctx}/admin/customers">管理顾客 →</a>
-</article>
+        </strong>
+        <small>已支付、已发货、已完成订单</small>
+    </article>
+    <article class="metric">
+        <span>待发货订单</span>
+        <strong>${summary.waiting}</strong>
+        <a href="${ctx}/admin/orders?status=PAID">去处理 →</a>
+    </article>
+    <article class="metric">
+        <span>在售商品</span>
+        <strong>${summary.products}</strong>
+        <a href="${ctx}/admin/products">管理商品 →</a>
+    </article>
+    <article class="metric">
+        <span>有效顾客</span>
+        <strong>${summary.customers}</strong>
+        <a href="${ctx}/admin/customers">管理顾客 →</a>
+    </article>
 </div>
 <section class="panel">
     <div class="section-heading">
@@ -54,17 +54,17 @@
                         <td>${row.day}</td>
                         <td>${row.orders}</td>
                         <td>¥<fmt:formatNumber value="${row.revenue}" pattern="0.00" />
-                    </td>
-                </tr>
-            </c:forEach>
-        </tbody>
-    </table>
-</div>
-<c:if test="${empty sales}">
-    <div class="empty-state compact">
-        <h3>暂无成交记录</h3>
-        <p>顾客完成模拟支付后，这里会自动显示统计。</p>
+                        </td>
+                    </tr>
+                </c:forEach>
+            </tbody>
+        </table>
     </div>
-</c:if>
+    <c:if test="${empty sales}">
+        <div class="empty-state compact">
+            <h3>暂无成交记录</h3>
+            <p>顾客完成模拟支付后，这里会自动显示统计。</p>
+        </div>
+    </c:if>
 </section>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

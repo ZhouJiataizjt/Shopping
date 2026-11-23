@@ -1,4 +1,4 @@
-// AI 辅助初始实现（Codex）；请结合 docs/代码阅读与记忆路线.md 理解和复核。
+// AI 辅助初始实现（Codex）；辅助范围见 docs/AI使用情况说明.md；核心逻辑需本人理解和复核。
 package edu.course.shop.dao;
 
 import edu.course.shop.model.CartItem;
@@ -8,12 +8,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CartDao {
+    /** 独立查询自行开关连接；事务内查询使用下面的重载方法。 */
     public List<CartItem> list(long userId) throws SQLException {
         try (Connection conn = DBUtil.getConn()) {
             return list(conn, userId);
         }
     }
 
+    /** 沿用调用者的连接；按商品 id 排序，使加锁顺序一致。 */
     public List<CartItem> list(Connection conn, long userId) throws SQLException {
         List<CartItem> result = new ArrayList<>();
         String sql = "SELECT p.*,c.quantity FROM cart_items c JOIN products p ON p.id=c.product_id "
@@ -23,7 +25,7 @@ public class CartDao {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     CartItem item = new CartItem();
-                    item.setProduct(ProductDao.read(rs));
+                    item.setProduct(ProductDao.mapRow(rs));
                     item.setQuantity(rs.getInt("quantity"));
                     result.add(item);
                 }
@@ -32,6 +34,7 @@ public class CartDao {
         return result;
     }
 
+    /** 修改购物车：锁用户 → 校验商品和数量 → 保存 → 提交。 */
     public void change(long userId, long productId, int quantity, String action) throws SQLException {
         try (Connection conn = DBUtil.getConn()) {
             conn.setAutoCommit(false);
