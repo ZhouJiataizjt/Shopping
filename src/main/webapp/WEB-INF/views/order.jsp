@@ -3,10 +3,9 @@
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <div class="page-heading">
     <div>
-        <span class="eyebrow">ORDER DETAILS</span>
         <h1>订单详情</h1>
     </div>
-    <a href="${ctx}/orders">我的订单 →</a>
+    <a href="${ctx}/orders">我的订单</a>
 </div>
 <section class="panel order-status">
     <span class="badge status-${order.status}">${order.statusLabel}</span>
@@ -102,7 +101,7 @@
         <p class="muted">
             <c:out value="${order.email}" />
         </p>
-        <p class="fine-print">商品名称和价格以创建订单时的记录为准。</p>
+
     </aside>
 </div>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

@@ -3,10 +3,9 @@
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <div class="page-heading">
     <div>
-        <span class="eyebrow">YOUR ORDERS</span>
         <h1>我的订单</h1>
     </div>
-    <a href="${ctx}/products">继续购物 →</a>
+    <a href="${ctx}/products">继续购物</a>
 </div>
 <form class="filter-row" method="get" action="${ctx}/orders">
     <label>订单状态<select name="status">
@@ -22,18 +21,24 @@
 </form>
 <c:forEach items="${orders}" var="o">
     <article class="panel order-card">
-        <div>
-            <span class="badge status-${o.status}">${o.statusLabel}</span>
-            <h3>
-                <c:out value="${o.orderNo}" />
-            </h3>
+        <div class="order-card-main">
+            <div class="order-card-heading">
+                <span class="badge status-${o.status}">${o.statusLabel}</span>
+                <span class="order-number">订单编号：<c:out value="${o.orderNo}" /></span>
+            </div>
+            <%-- 商品名称读取订单快照，改名或下架后仍显示购买时的内容。 --%>
+            <ul class="order-products">
+                <c:forEach items="${o.items}" var="item">
+                    <li><span><c:out value="${item.productName}" /></span><span class="order-quantity">× ${item.quantity}</span></li>
+                </c:forEach>
+            </ul>
             <p class="muted">${o.createdAt} · 收货人：<c:out value="${o.recipient}" />
             </p>
         </div>
         <div class="order-card-action">
             <strong class="price">¥<fmt:formatNumber value="${o.total}" pattern="0.00" />
             </strong>
-            <a class="button secondary small" href="${ctx}/order?id=${o.id}">查看订单 →</a>
+            <a class="button secondary small" href="${ctx}/order?id=${o.id}">查看订单</a>
         </div>
     </article>
 </c:forEach>

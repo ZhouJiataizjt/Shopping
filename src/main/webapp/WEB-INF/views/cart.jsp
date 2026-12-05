@@ -3,18 +3,16 @@
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <div class="page-heading">
     <div>
-        <span class="eyebrow">YOUR SELECTION</span>
         <h1>购物车</h1>
     </div>
-    <a href="${ctx}/products" class="text-link">继续逛逛 →</a>
+    <a href="${ctx}/products" class="text-link">继续购物</a>
 </div>
 <c:choose>
     <c:when test="${empty items}">
         <div class="empty-state">
-            <img src="${ctx}/assets/bag.svg" alt="">
-            <h2>购物车还是空的</h2>
+            <h2>购物车为空</h2>
             <p>把喜欢的商品放进来，开启新一天。</p>
-            <a class="button" href="${ctx}/products">去发现好物</a>
+            <a class="button" href="${ctx}/products">浏览商品</a>
         </div>
     </c:when>
     <c:otherwise>
@@ -22,11 +20,10 @@
             <div class="panel">
                 <c:forEach items="${items}" var="item">
                     <div class="cart-row">
-                        <img class="cart-thumb image-${item.product.image}" src="${ctx}/assets/${item.product.image}.svg" alt="">
+                        <img class="cart-thumb image-${item.product.image}" src="${ctx}/assets/photos/${item.product.image}.jpg" alt="">
                         <div class="cart-description">
                             <a href="${ctx}/product?id=${item.product.id}">
-                                <c:out value="${item.product.name}" />
-                            </a>
+                                <c:out value="${item.product.name}" /> </a>
                             <p class="muted">¥<fmt:formatNumber value="${item.product.price}" pattern="0.00" /> / 件</p>
                             <c:if test="${!item.product.active}">
                                 <span class="badge danger">商品已下架</span>
@@ -66,8 +63,8 @@
                     <strong>¥<fmt:formatNumber value="${total}" pattern="0.00" />
                     </strong>
                 </div>
-                <a class="button wide" href="${ctx}/checkout">去结算 →</a>
-                <p class="fine-print">最终金额与库存将在提交订单时重新核实。</p>
+                <a class="button wide" href="${ctx}/checkout">去结算</a>
+
             </aside>
         </div>
     </c:otherwise>

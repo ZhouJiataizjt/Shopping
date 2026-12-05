@@ -2,9 +2,8 @@
 <%-- POST /register；字段名必须对应 Servlet 中 getParameter 读取的名字。 --%>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <section class="panel form-panel">
-    <span class="eyebrow">JOIN THE STORE</span>
     <h1>创建你的账号</h1>
-    <p class="muted">填写基本信息，开始发现校园好物。</p>
+
     <form action="${ctx}/register" method="post" class="stack-form">
         <input type="hidden" name="csrf" value="${sessionScope.csrf}">
         <div class="form-grid">
@@ -28,7 +27,7 @@
         </label>
         <button class="button" type="submit">注册账号</button>
     </form>
-    <p class="form-note">已有账号？<a href="${ctx}/login">去登录 →</a>
+    <p class="form-note">已有账号？<a href="${ctx}/login">去登录</a>
     </p>
 </section>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

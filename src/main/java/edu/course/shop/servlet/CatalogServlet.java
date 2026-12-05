@@ -2,6 +2,7 @@
 package edu.course.shop.servlet;
 
 import edu.course.shop.dao.ProductDao;
+import edu.course.shop.dao.CustomerActivityDao;
 import edu.course.shop.model.Product;
 import edu.course.shop.util.*;
 import java.io.IOException;
@@ -25,6 +26,10 @@ public class CatalogServlet extends HttpServlet {
                     return;
                 }
                 req.setAttribute("product", product);
+                // 只记录已登录顾客成功打开的商品详情，身份取自会话。
+                if (Web.user(req) != null && "CUSTOMER".equals(Web.user(req).getRole())) {
+                    new CustomerActivityDao().record(Web.user(req).getId(), product.getId());
+                }
                 Web.view(req, resp, "product");
                 return;
             }

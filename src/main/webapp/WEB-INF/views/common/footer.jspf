@@ -1,11 +1,4 @@
 <%@ page pageEncoding="UTF-8" %>
 </main>
-<footer class="site-footer">
-    <div class="container footer-inner">
-        <span>在线购物网站 <span class="muted">/ 让校园生活更简单</span>
-    </span>
-    <span>课程演示项目 · 模拟支付，不产生真实扣款</span>
-</div>
-</footer>
 </body>
 </html>

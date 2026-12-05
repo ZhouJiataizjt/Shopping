@@ -2,7 +2,6 @@
 <%-- 错误信息来自 request；只显示可向用户公开的提示。 --%>
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <section class="empty-state">
-    <span class="eyebrow">PLEASE CHECK</span>
     <h1>这一步暂时未能完成</h1>
     <p>请检查页面上方的提示，再重新操作。</p>
     <div class="action-row center">

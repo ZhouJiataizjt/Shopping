@@ -5,7 +5,7 @@
 <div class="section-heading">
     <div>
         <h2>店铺概览</h2>
-        <p class="muted">关注商品、顾客与每一笔订单。</p>
+
     </div>
 </div>
 <div class="metrics">
@@ -18,17 +18,17 @@
     <article class="metric">
         <span>待发货订单</span>
         <strong>${summary.waiting}</strong>
-        <a href="${ctx}/admin/orders?status=PAID">去处理 →</a>
+        <a href="${ctx}/admin/orders?status=PAID">去处理</a>
     </article>
     <article class="metric">
         <span>在售商品</span>
         <strong>${summary.products}</strong>
-        <a href="${ctx}/admin/products">管理商品 →</a>
+        <a href="${ctx}/admin/products">管理商品</a>
     </article>
     <article class="metric">
         <span>有效顾客</span>
         <strong>${summary.customers}</strong>
-        <a href="${ctx}/admin/customers">管理顾客 →</a>
+        <a href="${ctx}/admin/customers">管理顾客</a>
     </article>
 </div>
 <section class="panel">

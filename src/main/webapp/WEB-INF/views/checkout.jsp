@@ -3,7 +3,6 @@
 <%@ include file="/WEB-INF/views/common/header.jspf" %>
 <div class="page-heading">
     <div>
-        <span class="eyebrow">CHECKOUT</span>
         <h1>确认订单</h1>
     </div>
     <a href="${ctx}/cart">返回购物车</a>
@@ -38,7 +37,7 @@
                         <input name="email" type="email" required maxlength="100" value="<c:out value='${pageContext.request.method == "POST" ? param.email : sessionScope.user.email}'/>">
                     </label>
                     <div class="notice">创建订单后进入模拟支付页面，不会产生真实扣款。</div>
-                    <button class="button" type="submit">提交订单 →</button>
+                    <button class="button" type="submit">提交订单 </button>
                 </form>
             </section>
             <aside class="panel summary-panel">

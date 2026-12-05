@@ -240,6 +240,40 @@ try:
     check("请选择有效分类" in admin.html and "新增商品" in admin.html,
           "商品校验错误统一转发回商品表单")
 
+    activity = "/admin/customer-activity?id=" + str(first_id)
+    check(first.request(activity) == 403 and first.request("/admin/browse-logs") == 403,
+          "顾客不能访问行为详情及浏览记录")
+    guest = Browser()
+    before = int(sql("SELECT COUNT(*) FROM browse_logs"))
+    guest.request("/product?id=" + str(product_id))
+    admin.request("/product?id=" + str(product_id))
+    first.request("/product?id=999999999")
+    check(int(sql("SELECT COUNT(*) FROM browse_logs")) == before,
+          "游客管理员及不存在商品不写浏览日志")
+    check(all(first.request("/product?id=" + str(product_id)) == 200 for _ in range(21)),
+          "连续浏览商品详情正常响应")
+    check(sql(f"SELECT COUNT(*) FROM browse_logs WHERE user_id={first_id} AND product_id={product_id}") == "21",
+          "浏览日志记录当前会话顾客与商品")
+    activity_status = admin.request(activity)
+    check(activity_status == 200 and PREFIX + "_product" in admin.html and "下一页" in admin.html,
+          "顾客行为页显示浏览记录及分页")
+    check(admin.request(activity + "&page=2") == 200 and "下一页" not in admin.html,
+          "浏览记录第二页及边界")
+    check(admin.request(activity + "&product=not_found") == 200 and "暂无符合条件" in admin.html,
+          "浏览记录商品筛选空状态")
+    check(admin.request("/admin/browse-logs?keyword=" + PREFIX + "a") == 200 and PREFIX + "_product" in admin.html,
+          "全局浏览记录按顾客筛选")
+    check(admin.request(activity + "&start=2099-01-01") == 200 and "暂无符合条件" in admin.html,
+          "浏览记录日期筛选")
+    check(admin.request(activity + "&start=2026-02-30") == 400 and
+          admin.request(activity + "&start=2026-12-31&end=2026-01-01") == 400 and
+          admin.request(activity + "&page=0") == 400,
+          "非法日期日期倒置与页码被拒绝")
+    check(admin.request("/admin/customer-activity?id=999999999") == 404,
+          "不存在顾客返回404")
+    check(admin.request("/admin/customer-activity?id=" + sql("SELECT id FROM users WHERE username='admin'")) == 404,
+          "管理员不能被当成顾客查看")
+
     cart(first, product_id, 2)
     check("20.50" in first.html, "购物车数量与金额计算")
     cart(first, product_id, 1, "update")
@@ -257,6 +291,8 @@ try:
     check(order_id(first) == paid_order and sql(f"SELECT stock FROM products WHERE id={product_id}") == "3",
           "重复下单返回同一订单且不重复扣库存")
 
+    check(admin.request(activity) == 200 and "待付款" in admin.html and "累计消费：¥0.00" in admin.html,
+          "购买记录展示待付款订单但不计消费")
     check(second.request("/order?id=" + str(paid_order)) == 404, "顾客不能查看他人订单")
     second.form("/order", {"id": paid_order, "action": "pay"}, expected=400, get="/orders")
     check(sql(f"SELECT status FROM orders WHERE id={paid_order}") == "PENDING", "顾客不能支付他人订单")
@@ -336,6 +372,12 @@ try:
     check("已发货" in str(message["Subject"]) and "TEST-TRACKING-001" in message.get_content(),
           "发货邮件主题、中文正文及物流单号正确")
 
+    check(admin.request(activity) == 200 and "购买记录" in admin.html,
+          "行为详情显示购买历史与付款时间")
+    expected = sql(f"SELECT COALESCE(SUM(total),0) FROM orders WHERE user_id={first_id} AND status IN ('PAID','SHIPPED','COMPLETED')")
+    check("累计消费：¥" + expected in admin.html, "顾客消费汇总与已付款订单一致")
+    check(admin.request("/admin/customer-activity?id=" + str(second_id)) == 200 and PREFIX + "a）" not in admin.html,
+          "顾客行为详情按顾客隔离")
     admin.form("/logout", {}, get="/admin")
     check(admin.request("/admin") == 200 and admin.url == "/login", "注销后后台不可访问")
 finally:
@@ -346,7 +388,8 @@ finally:
     # 只删除本次脚本记录的测试账户及关联数据，保留演示账号和商品。
     if users:
         ids = ",".join(str(int(value)) for value in users)
-        sql(f"DELETE FROM mail_tasks WHERE order_id IN (SELECT id FROM orders WHERE user_id IN ({ids}));"
+        sql(f"DELETE FROM browse_logs WHERE user_id IN ({ids});"
+            f"DELETE FROM mail_tasks WHERE order_id IN (SELECT id FROM orders WHERE user_id IN ({ids}));"
             f"DELETE FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE user_id IN ({ids}));"
             f"DELETE FROM orders WHERE user_id IN ({ids});"
             f"DELETE FROM cart_items WHERE user_id IN ({ids});"

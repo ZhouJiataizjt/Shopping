@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-04",
+  "passed_pages": [
+    "/products",
+    "/product?id=1",
+    "/register",
+    "/login",
+    "/admin",
+    "/admin/products",
+    "/admin/product-form",
+    "/admin/orders",
+    "/admin/customers",
+    "/admin/customer-form",
+    "/admin/mail",
+    "/cart",
+    "/checkout",
+    "/orders"
+  ],
+  "checks": "UTF-8 header + literal JSP text + shared footer + database Chinese"
+}

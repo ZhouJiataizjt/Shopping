@@ -14,7 +14,7 @@ import javax.servlet.http.*;
 /** 请求进入业务之前：编码、登录、角色和 CSRF 检查。 */
 @WebFilter("/*")
 public class SecurityFilter implements Filter {
-    private static final Set<String> PRIVATE_PATHS = Set.of("/cart", "/checkout", "/orders", "/order");
+    private static final Set<String> PRIVATE_PATHS = Set.of("/cart", "/checkout", "/orders", "/order", "/browse-history");
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)

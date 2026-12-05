@@ -51,7 +51,9 @@ public class OrderService {
         }
     }
 
-    /** 以下辅助方法只执行各自步骤，不创建连接，也不提交事务。 */
+    /** 查询同一顾客、同一结算令牌的已有订单，重复提交时直接复用。
+     * 下单流程的辅助方法均沿用调用方连接，事务由 checkout 统一提交或回滚。
+     */
     private Long findExistingOrder(Connection conn, long userId, String token) throws SQLException {
         try (PreparedStatement ps = conn.prepareStatement(
                 "SELECT id FROM orders WHERE user_id=? AND request_token=?")) {

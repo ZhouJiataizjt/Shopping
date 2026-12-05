@@ -22,7 +22,7 @@
                     <option value="生活好物" ${selectedCategory == '生活好物' ? 'selected' : ''}>生活好物</option>
                 </select>
             </label>
-            <label>商品插图
+            <label>商品图片
                 <select name="image">
                     <option value="notebook" ${selectedImage == 'notebook' ? 'selected' : ''}>笔记本</option>
                     <option value="pen" ${selectedImage == 'pen' ? 'selected' : ''}>笔</option>

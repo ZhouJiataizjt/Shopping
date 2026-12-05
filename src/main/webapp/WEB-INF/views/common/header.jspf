@@ -7,8 +7,8 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>在线购物网站 · 校园生活好物</title>
-        <link rel="stylesheet" href="${ctx}/assets/style.css">
+        <title>在线购物网站</title>
+        <link rel="stylesheet" href="${ctx}/assets/style.css?v=20261204b">
         <script src="${ctx}/assets/app.js" defer>
         </script>
     </head>
@@ -16,14 +16,17 @@
         <header class="site-header">
             <div class="container header-inner">
                 <a class="brand" href="${ctx}/products">
-                    <span class="brand-icon">S</span>
-                    <span>在线购物网站<small>CAMPUS STORE</small>
+
+                    <span>在线购物网站
                     </span>
                 </a>
                 <nav aria-label="主导航">
-                    <a href="${ctx}/products" class="${path == '/products' || empty path ? 'active' : ''}">发现好物</a>
+                    <a href="${ctx}/products" class="${path == '/products' || empty path ? 'active' : ''}">全部商品</a>
                     <a href="${ctx}/cart" class="${path == '/cart' ? 'active' : ''}">购物车</a>
                     <a href="${ctx}/orders" class="${path == '/orders' ? 'active' : ''}">我的订单</a>
+                    <c:if test="${sessionScope.user.role == 'CUSTOMER'}">
+                        <a href="${ctx}/browse-history" class="${path == '/browse-history' ? 'active' : ''}">浏览记录</a>
+                    </c:if>
                     <c:if test="${sessionScope.user.role == 'ADMIN'}">
                         <a href="${ctx}/admin">管理后台</a>
                     </c:if>

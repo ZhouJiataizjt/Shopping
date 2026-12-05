@@ -34,13 +34,13 @@ def get(path, phrases):
         html = response.read().decode("utf-8")
     for phrase in phrases:
         assert phrase in html, (path, phrase)
-    assert "让校园生活更简单" in html
+    assert '<html lang="zh-CN">' in html
     results.append(path)
     print("PASS UTF-8:", path)
     return html
 
 
-get("/products", ["学习有灵感", "生活有好物", "探索全部商品", "留白"])
+get("/products", ["全部商品", "搜索商品", "留白"])
 get("/product?id=1", ["购买数量", "加入购物车"])
 get("/register", ["创建你的账号", "联系电话"])
 html = get("/login", ["欢迎登录", "用户名", "密码"])

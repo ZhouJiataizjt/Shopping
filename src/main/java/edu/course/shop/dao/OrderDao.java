@@ -7,6 +7,8 @@ import edu.course.shop.util.DBUtil;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.LinkedHashMap;
 
 public class OrderDao {
     /** ResultSet 当前行 → JavaBean，不移动游标。 */
@@ -28,8 +30,12 @@ public class OrderDao {
 
     /** userId 为空表示管理员查询全部订单，否则仅查询当前用户。 */
     public List<Order> list(Long userId, String status) throws SQLException {
-        String sql = "SELECT * FROM orders WHERE (? IS NULL OR user_id=?) AND (?='' OR status=?) ORDER BY id DESC";
-        List<Order> orders = new ArrayList<>();
+        String sql = "SELECT o.*,i.product_id,i.product_name,i.price,i.quantity "
+                + "FROM orders o LEFT JOIN order_items i ON i.order_id=o.id "
+                + "WHERE (? IS NULL OR o.user_id=?) AND (?='' OR o.status=?) "
+                + "ORDER BY o.id DESC,i.product_id";
+        // 一笔订单会对应多行明细，按订单主键合并，保留查询顺序。
+        Map<Long, Order> orders = new LinkedHashMap<>();
         try (Connection conn = DBUtil.getConn();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setObject(1, userId);
@@ -38,11 +44,20 @@ public class OrderDao {
             ps.setString(4, status);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    orders.add(mapRow(rs));
+                    long id = rs.getLong("id");
+                    Order order = orders.get(id);
+                    if (order == null) {
+                        order = mapRow(rs);
+                        order.setItems(new ArrayList<>());
+                        orders.put(id, order);
+                    }
+                    if (rs.getObject("product_id") != null) {
+                        order.getItems().add(mapItem(rs));
+                    }
                 }
             }
         }
-        return orders;
+        return new ArrayList<>(orders.values());
     }
 
     /** 先查订单主表，再用同一连接读取订单明细。 */
@@ -70,15 +85,19 @@ public class OrderDao {
             ps.setLong(1, orderId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    OrderItem item = new OrderItem();
-                    item.setProductId(rs.getLong("product_id"));
-                    item.setProductName(rs.getString("product_name"));
-                    item.setPrice(rs.getBigDecimal("price"));
-                    item.setQuantity(rs.getInt("quantity"));
-                    result.add(item);
+                    result.add(mapItem(rs));
                 }
             }
         }
         return result;
+    }
+    /** 列表和详情共用下单时的商品快照映射。 */
+    private OrderItem mapItem(ResultSet rs) throws SQLException {
+        OrderItem item = new OrderItem();
+        item.setProductId(rs.getLong("product_id"));
+        item.setProductName(rs.getString("product_name"));
+        item.setPrice(rs.getBigDecimal("price"));
+        item.setQuantity(rs.getInt("quantity"));
+        return item;
     }
 }

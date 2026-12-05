@@ -8,7 +8,7 @@
 </div>
 <section class="product-detail">
     <div class="detail-image image-${product.image}">
-        <img src="${ctx}/assets/${product.image}.svg" alt="<c:out value='${product.name}'/>">
+        <img src="${ctx}/assets/photos/${product.image}.jpg" alt="<c:out value='${product.name}'/>">
     </div>
     <div class="detail-copy">
         <span class="eyebrow">
@@ -24,7 +24,7 @@
             <small>¥</small>
             <fmt:formatNumber value="${product.price}" pattern="0.00" />
         </div>
-        <p class="muted">当前库存 ${product.stock} 件 · 下单后可在订单中查看进度</p>
+        <p class="muted">当前库存 ${product.stock} 件</p>
         <form action="${ctx}/cart" method="post" class="buy-form">
             <input type="hidden" name="csrf" value="${sessionScope.csrf}">
             <input type="hidden" name="action" value="add">
@@ -34,7 +34,7 @@
             </label>
             <button class="button" type="submit" ${product.stock == 0 ? 'disabled' : ''}>${product.stock == 0 ? '暂时售罄' : '加入购物车'}</button>
         </form>
-        <p class="fine-print">本网站为课程演示项目，付款使用模拟支付。</p>
+
     </div>
 </section>
 <%@ include file="/WEB-INF/views/common/footer.jspf" %>

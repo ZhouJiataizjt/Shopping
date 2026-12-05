@@ -4,7 +4,7 @@
 <%@ include file="/WEB-INF/views/common/admin-nav.jspf" %>
 <div class="section-heading">
     <h2>商品管理</h2>
-    <a class="button small" href="${ctx}/admin/product-form">＋ 新增商品</a>
+    <a class="button small" href="${ctx}/admin/product-form"> 新增商品</a>
 </div>
 <form class="filter-row" action="${ctx}/admin/products" method="get">
     <label>商品名称
@@ -29,7 +29,7 @@
                 <tr>
                     <td>
                         <div class="table-product">
-                            <img src="${ctx}/assets/${p.image}.svg" alt="">
+                            <img src="${ctx}/assets/photos/${p.image}.jpg" alt="">
                             <div>
                                 <strong>
                                     <c:out value="${p.name}" />

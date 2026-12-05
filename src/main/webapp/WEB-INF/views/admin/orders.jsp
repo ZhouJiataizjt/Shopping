@@ -4,7 +4,7 @@
 <%@ include file="/WEB-INF/views/common/admin-nav.jspf" %>
 <div class="section-heading">
     <h2>订单管理</h2>
-    <span class="muted">已付款订单可以填写物流单号并发货</span>
+
 </div>
 <form class="filter-row" method="get" action="${ctx}/admin/orders">
     <label>订单状态<select name="status">
@@ -34,8 +34,7 @@
                 <tr>
                     <td>
                         <a href="${ctx}/order?id=${o.id}">
-                            <c:out value="${o.orderNo}" />
-                        </a>
+                            <c:out value="${o.orderNo}" /> </a>
                         <small class="table-small">${o.createdAt}</small>
                     </td>
                     <td>

@@ -5,9 +5,9 @@
 <div class="section-heading">
     <div>
         <h2>顾客管理</h2>
-        <p class="muted">停用顾客后立即禁止登录，历史订单保留。</p>
+
     </div>
-    <a class="button small" href="${ctx}/admin/customer-form">＋ 新增顾客</a>
+    <a class="button small" href="${ctx}/admin/customer-form"> 新增顾客</a>
 </div>
 <form class="filter-row" action="${ctx}/admin/customers" method="get">
     <label>姓名 / 用户名 / 邮箱
@@ -46,6 +46,7 @@
                     </td>
                     <td>
                         <div class="action-row">
+                            <a href="${ctx}/admin/customer-activity?id=${u.id}">查看记录</a>
                             <a href="${ctx}/admin/customer-form?id=${u.id}">编辑</a>
                             <c:if test="${u.active}">
                                 <form action="${ctx}/admin/customers" method="post" data-confirm="确认停用该顾客账户？">
