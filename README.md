@@ -29,6 +29,8 @@
 
 ## 技术与环境
 
+发货邮件包含订单详情链接。顾客未登录时先登录，再自动返回原订单；订单归属检查仍由服务器执行。收到商品后在订单页点击“确认收货”，访问邮件链接不会改变订单状态。邮件链接默认使用 `http://8.148.216.205`，部署到其他地址或子路径时通过 JVM 参数 `-Dshop.publicBaseUrl=https://example.com/shop` 配置公开访问地址。
+
 - JDK 21、Maven 3.9、Tomcat 9、MySQL 8.4、Nginx。
 - Servlet 4.0 / JSP 2.3，使用 `javax.servlet`，不能直接部署到使用 `jakarta.servlet` 的 Tomcat 10/11。
 - JDBC + PreparedStatement；JSTL / EL；BCrypt 密码哈希；Session 登录状态与 CSRF 表单校验。

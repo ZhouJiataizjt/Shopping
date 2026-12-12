@@ -4,6 +4,7 @@ package edu.course.shop.filter;
 import edu.course.shop.dao.UserDao;
 import edu.course.shop.model.User;
 import edu.course.shop.util.Web;
+import edu.course.shop.util.OrderLinks;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.Set;
@@ -59,6 +60,11 @@ public class SecurityFilter implements Filter {
             // 3. 先检查是否登录，再检查管理员角色。
             boolean adminPath = path.equals("/admin") || path.startsWith("/admin/");
             if ((adminPath || PRIVATE_PATHS.contains(path)) && user == null) {
+                // 邮件进入订单页时记住目标；仅保留服务器生成的订单详情路径。
+                if ("GET".equals(req.getMethod()) && "/order".equals(path)) {
+                    String target = OrderLinks.detailPath(req.getParameter("id"));
+                    if (target != null) session.setAttribute("loginOrderTarget", target);
+                }
                 Web.flash(req, "请先登录后继续");
                 Web.redirect(req, resp, "/login");
                 return;

@@ -308,6 +308,19 @@ try:
     check(sql(f"SELECT status FROM orders WHERE id={paid_order}") == "SHIPPED", "发货及重复发货拦截")
     check(sql(f"SELECT status FROM mail_tasks WHERE order_id={paid_order}") == "PENDING",
           "未配置 SMTP 时邮件保留待发送")
+    # 邮件入口仅导航：登录后返回原订单，访问链接不会修改状态。
+    mail_visitor = Browser()
+    order_path = "/order?id=" + str(paid_order)
+    check(mail_visitor.request(order_path) == 200 and mail_visitor.url == "/login",
+          "邮件订单入口要求登录")
+    mail_visitor.login(PREFIX + "a", PASSWORD)
+    check(mail_visitor.location.endswith(order_path), "邮件入口登录后返回原订单")
+    check(sql(f"SELECT status FROM orders WHERE id={paid_order}") == "SHIPPED",
+          "访问邮件入口不会自动确认收货")
+    other_visitor = Browser()
+    other_visitor.request(order_path)
+    other_visitor.form("/login", {"username": PREFIX + "b", "password": PASSWORD}, expected=404)
+    check(other_visitor.request(order_path) == 404, "邮件链接不能绕过订单归属校验")
     first.form("/order", {"id": paid_order, "action": "receive"}, get="/order?id=" + str(paid_order))
     check(sql(f"SELECT status FROM orders WHERE id={paid_order}") == "COMPLETED", "顾客确认收货")
     check(admin.request("/admin") == 200 and "20.50" in admin.html, "销售报表包含已支付订单")
@@ -369,6 +382,10 @@ try:
     check(sql(f"SELECT status FROM mail_tasks WHERE order_id={paid_order}") == "SENT" and len(smtp.messages) == 1,
           "SMTP 实际传输成功后才标记已发送")
     message = BytesParser(policy=policy.default).parsebytes(smtp.messages[0])
+    check("/order?id=" + str(paid_order) in message.get_content()
+          and all(text in message.get_content() for text in ["【查看订单并确认收货】", "实际收到商品并核对无误", "不会自动完成收货确认", "系统将自动返回该订单页面"])
+          and str(message["Subject"]) == "【在线购物网站】您的订单已发货，请查收",
+          "邮件包含已确认的文案、订单链接及手动确认收货说明")
     check("已发货" in str(message["Subject"]) and "TEST-TRACKING-001" in message.get_content(),
           "发货邮件主题、中文正文及物流单号正确")
 

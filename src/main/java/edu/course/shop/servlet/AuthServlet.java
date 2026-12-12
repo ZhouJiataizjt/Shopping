@@ -89,7 +89,10 @@ public class AuthServlet extends HttpServlet {
         req.getSession().removeAttribute("loginStart");
         // 4. 登录成功后重定向，浏览器发起新的 GET 请求。
         Web.flash(req, "欢迎回来，" + user.getName());
-        Web.redirect(req, resp, "ADMIN".equals(user.getRole()) ? "/admin" : "/products");
+        String orderTarget = (String) req.getSession().getAttribute("loginOrderTarget");
+        req.getSession().removeAttribute("loginOrderTarget");
+        Web.redirect(req, resp, orderTarget != null ? orderTarget
+                : ("ADMIN".equals(user.getRole()) ? "/admin" : "/products"));
     }
 
     /** 扩展保护：同一会话每分钟最多尝试十次，不属于登录的核心四步。 */

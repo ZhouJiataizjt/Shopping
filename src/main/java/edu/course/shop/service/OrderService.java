@@ -6,6 +6,7 @@ import edu.course.shop.dao.OrderDao;
 import edu.course.shop.dao.ProductDao;
 import edu.course.shop.model.*;
 import edu.course.shop.util.DBUtil;
+import edu.course.shop.util.OrderLinks;
 import java.math.BigDecimal;
 import java.sql.*;
 import java.util.List;
@@ -219,9 +220,16 @@ public class OrderService {
                             "INSERT INTO mail_tasks(order_id,recipient,subject,body) VALUES(?,?,?,?)")) {
                         ps.setLong(1, orderId);
                         ps.setString(2, order.getEmail());
-                        ps.setString(3, "在线购物网站：您的订单已发货");
-                        ps.setString(4, order.getRecipient() + "，您好！\n订单 " + order.getOrderNo()
-                                + " 已发货。\n物流单号：" + tracking + "\n请登录网站查看订单状态。");
+                        ps.setString(3, "【在线购物网站】您的订单已发货，请查收");
+                        ps.setString(4, "尊敬的" + order.getRecipient() + "，您好！"
+                                + "\n\n您的订单已发货，请留意物流信息并及时查收。"
+                                + "\n\n订单编号：" + order.getOrderNo()
+                                + "\n物流单号：" + tracking
+                                + "\n\n收到商品后，请点击以下链接进入订单页面，点击“确认收货”按钮完成收货确认："
+                                + "\n\n【查看订单并确认收货】\n" + OrderLinks.publicUrl(orderId)
+                                + "\n\n如尚未登录，请先使用购买该订单的账号登录，系统将自动返回该订单页面。"
+                                + "\n\n请在实际收到商品并核对无误后确认收货。点击邮件链接仅打开订单页面，不会自动完成收货确认。"
+                                + "\n\n感谢您的购买！\n在线购物网站");
                         ps.executeUpdate();
                     }
                 }

@@ -43,7 +43,7 @@
                 </form>
             </c:if>
             <c:if test="${order.status == 'SHIPPED'}">
-                <form action="${ctx}/order" method="post">
+                <form action="${ctx}/order" method="post" data-confirm="请确认已收到商品，是否确认收货？">
                     <input type="hidden" name="csrf" value="${sessionScope.csrf}">
                     <input type="hidden" name="id" value="${order.id}">
                     <input type="hidden" name="action" value="receive">
